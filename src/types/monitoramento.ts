@@ -25,6 +25,7 @@ export interface MonitoramentoProposal {
     analista?: string
     analistaId?: string
     revisor?: string
+    processoSei?: string
     atencaoEspecial?: "Sim" | "Não"
     dataAtualizacao?: string
     programa?: string

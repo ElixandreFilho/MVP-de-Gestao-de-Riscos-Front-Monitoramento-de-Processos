@@ -82,7 +82,28 @@ export const useMonitoramentoStore = defineStore("monitoramento", () => {
         return []
     }
     function createProposal(input: Partial<MonitoramentoProposal>, origem: MonitoramentoOrigem, actor = atorAtual.value) {
-        const item = proposal({ id: `proposta-${Date.now()}`, nome: input.nome || "Nova proposta", unidade: input.unidade || actor.unidadeSigla || "Minha Unidade", subunidade: input.subunidade, ciclo: input.ciclo || new Date().getFullYear().toString(), status: "RASCUNHO", origem, responsavel: actor.nome, autorId: actor.id, descricao: input.descricao || "", observacoes: input.observacoes })
+        const item = proposal({
+            id: `proposta-${Date.now()}`,
+            nome: input.nome || "Nova proposta",
+            unidade: input.unidade || actor.unidadeSigla || "Minha Unidade",
+            subunidade: input.subunidade,
+            ciclo: input.ciclo || new Date().getFullYear().toString(),
+            status: "RASCUNHO",
+            origem,
+            responsavel: actor.nome,
+            autorId: actor.id,
+            descricao: input.descricao || "",
+            observacoes: input.observacoes,
+            atencaoEspecial: input.atencaoEspecial,
+            analista: input.analista,
+            analistaId: input.analistaId,
+            revisor: input.revisor,
+            processoSei: input.processoSei,
+            statusMapeamento: input.statusMapeamento,
+            statusRiscosOrganizacionais: input.statusRiscosOrganizacionais,
+            statusRiscosIntegridade: input.statusRiscosIntegridade,
+            dataAtualizacao: input.dataAtualizacao,
+        })
         propostas.value.unshift(item)
         return item
     }

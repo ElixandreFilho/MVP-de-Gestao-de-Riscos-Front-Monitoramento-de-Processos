@@ -2,6 +2,7 @@
 import { IconCalendar } from "@tabler/icons-vue"
 import flatpickr from "flatpickr"
 import "flatpickr/dist/flatpickr.css"
+import type { CustomLocale } from "flatpickr/dist/types/locale"
 import { onMounted, ref, watch, type Ref, type VNodeRef } from "vue"
 import type { VInput } from "vuetify/components"
 
@@ -16,6 +17,8 @@ const props = defineProps<{
     min?: string
     max?: string
     errorMessages?: string | string[]
+    locale?: CustomLocale
+    placeholder?: string
 }>()
 
 const setElem = (el: Element) => {
@@ -25,6 +28,7 @@ const setElem = (el: Element) => {
     if (!el) return
     elem.value = el as HTMLInputElement
     fpInstance = flatpickr(el as HTMLInputElement, {
+        ...(props.locale && { locale: props.locale, disableMobile: true }),
         dateFormat: "Y-m-d",
         altFormat: "d/m/Y",
         altInput: true,
@@ -89,7 +93,7 @@ onMounted(() => {
                     }"
                     type="text"
                     class="dateInput"
-                    placeholder="dd/mm/yyyy"
+                    :placeholder="placeholder ?? 'dd/mm/yyyy'"
                     :ref="setElem as VNodeRef"
                 />
             </div>
