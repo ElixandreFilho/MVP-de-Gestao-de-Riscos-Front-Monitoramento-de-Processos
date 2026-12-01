@@ -31,6 +31,7 @@ function nomesAtores(nomeAtual?: string) {
 const nomesAnalistas = computed(() => nomesAtores(existing.value?.analista))
 const nomesRevisores = computed(() => nomesAtores(existing.value?.revisor))
 const isSecGov = computed(() => store.atorAtual.perfil === "SECGOV")
+const podeEditarCamposAnalise = computed(() => store.atorAtual.id === "secgov-analista")
 const unidades = computed(() => [...new Set(store.propostas.map((item) => item.unidade))].filter((item) => item !== "SECGOV"))
 function ask(value: "RASCUNHO" | "ENVIAR") { errors.value = []; action.value = value; modal.value = true }
 function confirm() {
@@ -42,15 +43,17 @@ function confirm() {
         ciclo: ciclo.value,
         descricao: descricao.value,
         observacoes: observacoes.value,
-        atencaoEspecial: atencaoEspecial.value ?? undefined,
-        analista: analista.value ?? undefined,
-        analistaId: atorSelecionado?.id ?? (analista.value === existing.value?.analista ? existing.value?.analistaId : undefined),
-        revisor: revisor.value ?? undefined,
         processoSei: processoSei.value || undefined,
-        statusMapeamento: statusMapeamento.value || undefined,
-        statusRiscosOrganizacionais: statusRiscosOrganizacionais.value || undefined,
-        statusRiscosIntegridade: statusRiscosIntegridade.value || undefined,
         dataAtualizacao: dataAtualizacao.value?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1"),
+        ...(podeEditarCamposAnalise.value ? {
+            atencaoEspecial: atencaoEspecial.value ?? undefined,
+            analista: analista.value ?? undefined,
+            analistaId: atorSelecionado?.id ?? (analista.value === existing.value?.analista ? existing.value?.analistaId : undefined),
+            revisor: revisor.value ?? undefined,
+            statusMapeamento: statusMapeamento.value || undefined,
+            statusRiscosOrganizacionais: statusRiscosOrganizacionais.value || undefined,
+            statusRiscosIntegridade: statusRiscosIntegridade.value || undefined,
+        } : {}),
     }
     const proposal = existing.value || store.createProposal(dados, isSecGov.value ? "SECGOV" : "UNIDADE")
     if (existing.value) store.saveProposal(proposal.id, dados)
@@ -71,17 +74,17 @@ function confirm() {
                 <VTextField v-model="subunidade" label="Subunidade" />
                 <VTextField :model-value="store.atorAtual.nome" label="Responsável pelo cadastro" readonly />
                 <VTextField :model-value="isSecGov ? 'SECGOV' : 'UNIDADE'" label="Sigla da unidade" readonly />
-                <VSelect v-model="atencaoEspecial" label="Necessidade de atenção" :items="opcoesAtencao" clearable />
-                <VAutocomplete v-model="analista" label="Quem analisa" :items="nomesAnalistas" clearable />
+                <VSelect v-model="atencaoEspecial" label="Necessidade de atenção" :items="opcoesAtencao" :disabled="!podeEditarCamposAnalise" clearable />
+                <VAutocomplete v-model="analista" label="Quem analisa" :items="nomesAnalistas" :disabled="!podeEditarCamposAnalise" clearable />
                 <VTextField v-model="processoSei" label="Processo SEI" />
-                <VAutocomplete v-model="revisor" label="Quem revisa" :items="nomesRevisores" clearable />
-                <VTextField v-model="statusMapeamento" label="Mapeamento e modelagem do processo - status" />
-                <VTextField v-model="statusRiscosOrganizacionais" label="Gerenciamento dos riscos organizacionais e/ou integridade - status" />
+                <VAutocomplete v-model="revisor" label="Quem revisa" :items="nomesRevisores" :disabled="!podeEditarCamposAnalise" clearable />
+                <VTextField v-model="statusMapeamento" label="Mapeamento e modelagem do processo - status" :disabled="!podeEditarCamposAnalise" />
+                <VTextField v-model="statusRiscosOrganizacionais" label="Gerenciamento dos riscos organizacionais e/ou integridade - status" :disabled="!podeEditarCamposAnalise" />
                 <div role="group" aria-labelledby="data-atualizacao-label">
                     <div id="data-atualizacao-label" class="text-body-2 mb-1">Data de atualização do processo da unidade</div>
                     <DatePicker v-model="dataAtualizacao" :locale="calendarioPortugues" placeholder="dd/mm/aaaa" />
                 </div>
-                <VTextField v-model="statusRiscosIntegridade" label="Gerenciamento dos riscos de integridade - status BI" />
+                <VTextField v-model="statusRiscosIntegridade" label="Gerenciamento dos riscos de integridade - status BI" :disabled="!podeEditarCamposAnalise" />
             </div>
             <VDivider class="section-divider" />
         </VCard><div class="form-actions"><VBtn variant="outlined" @click="ask('RASCUNHO')"><IconDeviceFloppy size="18" /> Salvar rascunho</VBtn><VBtn color="primary" @click="ask('ENVIAR')"><IconSend size="18" /> Enviar proposta</VBtn></div><VDialog v-model="modal" max-width="460"><VCard><VCardTitle>{{ action === 'ENVIAR' ? 'Enviar proposta?' : 'Salvar rascunho?' }}</VCardTitle><VCardText>{{ action === 'ENVIAR' ? 'A proposta será disponibilizada para análise da SecGov.' : 'A proposta será salva como rascunho.' }}</VCardText><VCardActions><VSpacer /><VBtn variant="text" @click="modal=false">Cancelar</VBtn><VBtn color="primary" @click="confirm">Confirmar</VBtn></VCardActions></VCard></VDialog></VContainer>
