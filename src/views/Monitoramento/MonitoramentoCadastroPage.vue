@@ -74,17 +74,35 @@ function confirm() {
                 <VTextField v-model="subunidade" label="Subunidade" />
                 <VTextField :model-value="store.atorAtual.nome" label="Responsável pelo cadastro" readonly />
                 <VTextField :model-value="isSecGov ? 'SECGOV' : 'UNIDADE'" label="Sigla da unidade" readonly />
-                <VSelect v-model="atencaoEspecial" label="Necessidade de atenção" :items="opcoesAtencao" :disabled="!podeEditarCamposAnalise" clearable />
-                <VAutocomplete v-model="analista" label="Quem analisa" :items="nomesAnalistas" :disabled="!podeEditarCamposAnalise" clearable />
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VSelect v-model="atencaoEspecial" label="Necessidade de atenção" :items="opcoesAtencao" :disabled="!podeEditarCamposAnalise" clearable />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VAutocomplete v-model="analista" label="Quem analisa" :items="nomesAnalistas" :disabled="!podeEditarCamposAnalise" clearable />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
                 <VTextField v-model="processoSei" label="Processo SEI" />
-                <VAutocomplete v-model="revisor" label="Quem revisa" :items="nomesRevisores" :disabled="!podeEditarCamposAnalise" clearable />
-                <VTextField v-model="statusMapeamento" label="Mapeamento e modelagem do processo - status" :disabled="!podeEditarCamposAnalise" />
-                <VTextField v-model="statusRiscosOrganizacionais" label="Gerenciamento dos riscos organizacionais e/ou integridade - status" :disabled="!podeEditarCamposAnalise" />
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VAutocomplete v-model="revisor" label="Quem revisa" :items="nomesRevisores" :disabled="!podeEditarCamposAnalise" clearable />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VTextField v-model="statusMapeamento" label="Mapeamento e modelagem do processo - status" :disabled="!podeEditarCamposAnalise" />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VTextField v-model="statusRiscosOrganizacionais" label="Gerenciamento dos riscos organizacionais e/ou integridade - status" :disabled="!podeEditarCamposAnalise" />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
                 <div role="group" aria-labelledby="data-atualizacao-label">
                     <div id="data-atualizacao-label" class="text-body-2 mb-1">Data de atualização do processo da unidade</div>
                     <DatePicker v-model="dataAtualizacao" :locale="calendarioPortugues" placeholder="dd/mm/aaaa" />
                 </div>
-                <VTextField v-model="statusRiscosIntegridade" label="Gerenciamento dos riscos de integridade - status BI" :disabled="!podeEditarCamposAnalise" />
+                <div :class="{ 'cursor-pointer': !isSecGov }">
+                    <VTextField v-model="statusRiscosIntegridade" label="Gerenciamento dos riscos de integridade - status BI" :disabled="!podeEditarCamposAnalise" />
+                    <VTooltip v-if="!isSecGov" activator="parent" text="Preenchimento exclusivo para a SecGov" />
+                </div>
             </div>
             <VDivider class="section-divider" />
         </VCard><div class="form-actions"><VBtn variant="outlined" @click="ask('RASCUNHO')"><IconDeviceFloppy size="18" /> Salvar rascunho</VBtn><VBtn color="primary" @click="ask('ENVIAR')"><IconSend size="18" /> Enviar proposta</VBtn></div><VDialog v-model="modal" max-width="460"><VCard><VCardTitle>{{ action === 'ENVIAR' ? 'Enviar proposta?' : 'Salvar rascunho?' }}</VCardTitle><VCardText>{{ action === 'ENVIAR' ? 'A proposta será disponibilizada para análise da SecGov.' : 'A proposta será salva como rascunho.' }}</VCardText><VCardActions><VSpacer /><VBtn variant="text" @click="modal=false">Cancelar</VBtn><VBtn color="primary" @click="confirm">Confirmar</VBtn></VCardActions></VCard></VDialog></VContainer>
